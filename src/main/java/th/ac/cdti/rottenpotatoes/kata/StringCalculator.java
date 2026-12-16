@@ -7,11 +7,11 @@ public final class StringCalculator {
 
   private StringCalculator() {}
 
-  /** Returns 0 for empty input, otherwise the sum of comma-separated integers. */
+  /** Returns 0 for empty input, otherwise the sum of comma- or newline-separated integers. */
   public static int add(String numbers) {
     if (numbers.isEmpty()) {
       return 0;
     }
-    return Arrays.stream(numbers.split(",")).mapToInt(Integer::parseInt).sum();
+    return Arrays.stream(numbers.split("[,\n]")).mapToInt(Integer::parseInt).sum();
   }
 }
