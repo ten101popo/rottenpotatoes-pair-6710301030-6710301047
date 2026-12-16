@@ -1,20 +1,17 @@
 package th.ac.cdti.rottenpotatoes.kata;
 
+import java.util.Arrays;
+
 /** String calculator kata: sums the numbers in a string separated by commas or newlines. */
 public final class StringCalculator {
 
   private StringCalculator() {}
 
-  /** Returns 0 for empty input, the value of one number, or the sum of two comma-separated ones. */
+  /** Returns 0 for empty input, otherwise the sum of comma-separated integers. */
   public static int add(String numbers) {
     if (numbers.isEmpty()) {
       return 0;
     }
-    int comma = numbers.indexOf(',');
-    if (comma >= 0) {
-      return Integer.parseInt(numbers.substring(0, comma))
-          + Integer.parseInt(numbers.substring(comma + 1));
-    }
-    return Integer.parseInt(numbers);
+    return Arrays.stream(numbers.split(",")).mapToInt(Integer::parseInt).sum();
   }
 }
