@@ -5,8 +5,11 @@ public final class StringCalculator {
 
   private StringCalculator() {}
 
-  /** Returns 0 for the empty string. */
+  /** Returns 0 for the empty string, or the integer value of a single number. */
   public static int add(String numbers) {
-    return 0;
+    if (numbers.isEmpty()) {
+      return 0;
+    }
+    return Integer.parseInt(numbers);
   }
 }
