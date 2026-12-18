@@ -9,13 +9,19 @@
 <p class="notice" th:if="${notice}" th:text="${notice}">flash message</p>
 <table>
   <thead>
-    <tr><th>Title</th><th>Rating</th><th>Release date</th></tr>
+    <tr><th>Title</th><th>Rating</th><th>Release date</th><th>Edit</th><th>Delete</th></tr>
   </thead>
   <tbody>
     <tr th:each="m : ${movies}">
       <td><a th:href="@{/movies/{id}(id=${m.id})}" th:text="${m.movie.title}">title</a></td>
       <td th:text="${m.movie.rating.label()}">rating</td>
       <td th:text="${m.movie.releaseDate}">date</td>
+      <td><a th:href="@{/movies/{id}/edit(id=${m.id})}">Edit</a></td>
+      <td>
+        <form th:action="@{/movies/{id}/delete(id=${m.id})}" method="post">
+          <button type="submit">Delete</button>
+        </form>
+      </td>
     </tr>
   </tbody>
 </table>
