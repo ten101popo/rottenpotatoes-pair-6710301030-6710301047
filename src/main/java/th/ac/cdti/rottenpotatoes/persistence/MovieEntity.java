@@ -7,8 +7,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import th.ac.cdti.rottenpotatoes.domain.Movie;
 import th.ac.cdti.rottenpotatoes.domain.Rating;
 
@@ -41,6 +46,11 @@ public class MovieEntity {
 
   @Column(name = "release_date", nullable = false)
   private LocalDate releaseDate;
+
+  /** Inverse side of the 1:N: {@code mappedBy} says "the foreign key is on ReviewEntity.movie". */
+  @OneToMany(mappedBy = "movie")
+  @OrderBy("id")
+  private List<ReviewEntity> reviews = new ArrayList<>();
 
   /** For JPA only: Hibernate instantiates the class and then sets the fields. */
   protected MovieEntity() {}
@@ -86,6 +96,17 @@ public class MovieEntity {
 
   public LocalDate getReleaseDate() {
     return releaseDate;
+  }
+
+  /** Adds a review and sets both sides of the association in one place. */
+  public void addReview(ReviewEntity review) {
+    reviews.add(review);
+    review.attachTo(this);
+  }
+
+  /** The reviews in id order; read-only, and only inside a transaction (lazy). */
+  public List<ReviewEntity> getReviews() {
+    return Collections.unmodifiableList(reviews);
   }
 
   /** Two rows are the same movie when they have the same database id; unsaved rows never are. */
