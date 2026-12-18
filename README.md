@@ -71,3 +71,65 @@ Where the tools come from. ทุกรายการดาวน์โหล�
 
 AI policy, level R0: ถามให้ AI อธิบายได้ แต่ห้ามวางcode หรือ test ที่ AI เขียนให้ และให้เขียนบรรทัด `AI used for: … / none` ใน `docs/L1.md`
 (Ask AI to explain, never paste AI-written code or tests; record it in the `AI used for:` line.)
+
+## รันจาก clone ใหม่ (Run from a clean clone)
+
+### สิ่งที่ต้องมีบนเครื่อง (Prerequisites)
+
+- **JDK 25** (ตรวจด้วย `java -version`)
+- **Git** (ตรวจด้วย `git --version`)
+- **Docker Desktop** หรือ **Rancher Desktop** ที่เปิดทำงานอยู่ (ตรวจด้วย `docker version` และ `docker compose version` สำหรับรันฐานข้อมูล PostgreSQL 17 ใน container; การรันชุดทดสอบด้วย `./mvnw -B test` ใช้ H2 ในหน่วยความจำจึงรันได้แม้ไม่มี container engine)
+- พอร์ต `8080` (เว็บแอป) และ `5432` (PostgreSQL) ว่างอยู่
+
+### คำสั่งตามลำดับ (Step-by-step commands)
+
+1. **Clone โปรเจกต์และเข้าโฟลเดอร์:**
+
+   ```bash
+   git clone https://github.com/ten101popo/rottenpotatoes-pair-6710301030-6710301047.git
+   cd rottenpotatoes-pair-6710301030-6710301047
+   ```
+
+2. **รันชุดทดสอบทั้งหมด:**
+
+   ```bash
+   ./mvnw -B test        # macOS / Linux
+   .\mvnw.cmd -B test   # Windows PowerShell
+   ```
+
+3. **สร้างไฟล์ `.env` จาก `.env.example` แล้วตั้งรหัสผ่านฐานข้อมูลของตนเอง:**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   เปิดไฟล์ `.env` แล้วเปลี่ยนค่า `change-me` ทั้ง 2 บรรทัด (`DB_PASSWORD` และ `SPRING_DATASOURCE_PASSWORD`) ให้เป็นรหัสผ่านเดียวกันของตนเอง (`.env` อยู่ใน `.gitignore` ห้าม commit)
+
+4. **เริ่มฐานข้อมูล PostgreSQL 17 ใน container ด้วย Compose และรอจนสถานะ `(healthy)`:**
+
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+5. **ส่งตัวแปรจาก `.env` เข้า terminal แล้วรันแอป Spring Boot:**
+
+   - macOS / Linux:
+
+     ```bash
+     set -a; source .env; set +a
+     ./mvnw -B spring-boot:run
+     ```
+
+   - Windows PowerShell:
+
+     ```powershell
+     $lines = Get-Content .env | Where-Object { $_ -match '^\w+=' }
+     foreach ($l in $lines) { $k, $v = $l -split '=', 2; Set-Item "env:$k" $v }
+     .\mvnw.cmd -B spring-boot:run
+     ```
+
+6. **เปิดใช้งานในเบราว์เซอร์:**
+
+   - หน้าเว็บรายการภาพยนตร์: http://localhost:8080/movies
+   - หน้าเอกสารและทดลองเรียก JSON API (Swagger UI): http://localhost:8080/swagger-ui/index.html
