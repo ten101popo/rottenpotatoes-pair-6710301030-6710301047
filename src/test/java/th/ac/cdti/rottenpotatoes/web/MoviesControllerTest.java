@@ -76,4 +76,22 @@ class MoviesControllerTest {
         .andExpect(redirectedUrl("/movies"))
         .andExpect(flash().attribute("notice", "Movie 'Alien' was added."));
   }
+
+  @Test
+  void detailPageShowsTheMovie() throws Exception {
+    given(movies.get(1L)).willReturn(ALADDIN);
+
+    mvc.perform(get("/movies/1"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/show"))
+        .andExpect(model().attribute("movie", ALADDIN));
+  }
+
+  @Test
+  void formPageListsEveryRating() throws Exception {
+    mvc.perform(get("/movies/new"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/new"))
+        .andExpect(model().attribute("ratings", Rating.values()));
+  }
 }
