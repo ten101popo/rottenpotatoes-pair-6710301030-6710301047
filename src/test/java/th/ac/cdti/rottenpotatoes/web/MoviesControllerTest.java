@@ -2,6 +2,8 @@ package th.ac.cdti.rottenpotatoes.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -25,7 +27,7 @@ import th.ac.cdti.rottenpotatoes.domain.Rating;
 import th.ac.cdti.rottenpotatoes.persistence.StoredMovie;
 import th.ac.cdti.rottenpotatoes.service.MovieService;
 
-/** Slice test: only MoviesController and the MVC machinery load; the service is a Mockito double. */
+/** Slice test: only MoviesController and the MVC layer load; the service is a Mockito double. */
 @WebMvcTest(MoviesController.class)
 class MoviesControllerTest {
 
@@ -93,5 +95,59 @@ class MoviesControllerTest {
         .andExpect(status().isOk())
         .andExpect(view().name("movies/new"))
         .andExpect(model().attribute("ratings", Rating.values()));
+  }
+
+  @Test
+  void editFormIsFilledWithTheStoredMovie() throws Exception {
+    given(movies.get(1L)).willReturn(ALADDIN);
+
+    mvc.perform(get("/movies/1/edit"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/edit"))
+        .andExpect(model().attribute("movieId", 1L))
+        .andExpect(result -> {
+          MovieForm form = (MovieForm) result.getModelAndView().getModel().get("movieForm");
+          assertThat(form.getTitle()).isEqualTo("Aladdin");
+          assertThat(form.getRating()).isEqualTo(Rating.G);
+          assertThat(form.getReleaseYear()).isEqualTo(1992);
+        });
+  }
+
+  @Test
+  void validUpdateRedirectsToTheDetailPage() throws Exception {
+    given(movies.update(eq(1L), any())).willReturn(
+        new StoredMovie(1L, new Movie("Aladdin (1992)", Rating.G, "", LocalDate.of(1992, 1, 1))));
+
+    mvc.perform(post("/movies/1")
+            .param("title", "Aladdin (1992)")
+            .param("rating", "G")
+            .param("releaseYear", "1992"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/movies/1"))
+        .andExpect(flash().attribute("notice", "Movie 'Aladdin (1992)' was updated."));
+  }
+
+  @Test
+  void invalidUpdateStaysOnTheEditPage() throws Exception {
+    mvc.perform(post("/movies/1")
+            .param("title", "")
+            .param("rating", "G")
+            .param("releaseYear", "1992"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/edit"))
+        .andExpect(model().attribute("movieId", 1L))
+        .andExpect(model().attributeHasFieldErrors("movieForm", "title"));
+
+    then(movies).should(never()).update(anyLong(), any());
+  }
+
+  @Test
+  void deleteRedirectsToTheListWithNotice() throws Exception {
+    mvc.perform(post("/movies/2/delete"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/movies"))
+        .andExpect(flash().attribute("notice", "Movie 2 was deleted."));
+
+    then(movies).should().delete(2L);
   }
 }
