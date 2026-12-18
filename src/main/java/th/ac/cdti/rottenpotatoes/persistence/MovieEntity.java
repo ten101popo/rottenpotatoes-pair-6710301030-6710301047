@@ -1,5 +1,6 @@
 package th.ac.cdti.rottenpotatoes.persistence;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,7 +49,7 @@ public class MovieEntity {
   private LocalDate releaseDate;
 
   /** Inverse side of the 1:N: {@code mappedBy} says "the foreign key is on ReviewEntity.movie". */
-  @OneToMany(mappedBy = "movie")
+  @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
   @OrderBy("id")
   private List<ReviewEntity> reviews = new ArrayList<>();
 
