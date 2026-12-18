@@ -150,4 +150,17 @@ class MoviesControllerTest {
 
     then(movies).should().delete(2L);
   }
+
+  @Test
+  void movieWithoutRatingIsListed() throws Exception {
+    StoredMovie vertigo =
+        new StoredMovie(5L, new Movie("Vertigo", null, "", LocalDate.of(1958, 5, 9)));
+    given(movies.all()).willReturn(List.of(vertigo));
+
+    mvc.perform(get("/movies"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("movies/index"))
+        .andExpect(result ->
+            assertThat(result.getResponse().getContentAsString()).contains("Vertigo"));
+  }
 }
