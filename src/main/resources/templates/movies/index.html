@@ -14,7 +14,7 @@
   <tbody>
     <tr th:each="m : ${movies}">
       <td><a th:href="@{/movies/{id}(id=${m.id})}" th:text="${m.movie.title}">title</a></td>
-      <td th:text="${m.movie.rating.label()}">rating</td>
+      <td th:text="${m.movie.rating != null ? m.movie.rating.label() : ''}">rating</td>
       <td th:text="${m.movie.releaseDate}">date</td>
       <td><a th:href="@{/movies/{id}/edit(id=${m.id})}">Edit</a></td>
       <td>

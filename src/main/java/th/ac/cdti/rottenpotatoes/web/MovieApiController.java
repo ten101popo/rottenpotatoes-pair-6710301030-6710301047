@@ -19,9 +19,9 @@ public class MovieApiController {
       LocalDate releaseDate) {
 
     static MovieResponse of(StoredMovie stored) {
-      return new MovieResponse(stored.id(), stored.movie().title(),
-          stored.movie().rating().label(), stored.movie().description(),
-          stored.movie().releaseDate());
+      String rating = stored.movie().rating() == null ? null : stored.movie().rating().label();
+      return new MovieResponse(stored.id(), stored.movie().title(), rating,
+          stored.movie().description(), stored.movie().releaseDate());
     }
   }
 

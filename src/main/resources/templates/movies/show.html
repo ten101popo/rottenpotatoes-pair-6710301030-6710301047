@@ -8,7 +8,7 @@
 <h1 th:text="${movie.movie.title}">title</h1>
 <p class="notice" th:if="${notice}" th:text="${notice}">flash message</p>
 <dl>
-  <dt>Rating</dt><dd th:text="${movie.movie.rating.label()}">rating</dd>
+  <dt>Rating</dt><dd th:text="${movie.movie.rating != null ? movie.movie.rating.label() : ''}">rating</dd>
   <dt>Release date</dt><dd th:text="${movie.movie.releaseDate}">date</dd>
   <dt>Description</dt><dd th:text="${movie.movie.description}">description</dd>
 </dl>
